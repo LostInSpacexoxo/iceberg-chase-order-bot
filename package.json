@@ -1,0 +1,30 @@
+{
+  "name": "iceberg-chase-order-bot",
+  "version": "0.1.0",
+  "description": "Bounded iceberg and chase-limit execution for spot and linear futures",
+  "license": "MIT",
+  "repository": "github:LostInSpacexoxo/iceberg-chase-order-bot",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }, "./fixtures/market.json": "./fixtures/market.json" },
+  "bin": { "iceberg-chase-order-bot": "dist/cli.js" },
+  "files": ["dist", "fixtures", "src", "tsconfig.json"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "prepare": "npm run build",
+    "test": "npm run build && node --import ./test/block-network.mjs --test test/*.test.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "test:live": "npm run build && node scripts/public-smoke.mjs"
+  },
+  "dependencies": {
+    "gateio-api": "1.8.0",
+    "kucoin-api": "2.8.0",
+    "coinbase-api": "1.5.0",
+    "@siebly/hyperliquid-api": "1.1.0",
+    "@siebly/kraken-api": "1.3.0",
+    "@siebly/htx-api": "1.2.0",
+    "decimal.js": "10.6.0"
+  },
+  "devDependencies": { "@types/node": "20.19.17", "typescript": "5.9.3" }
+}
