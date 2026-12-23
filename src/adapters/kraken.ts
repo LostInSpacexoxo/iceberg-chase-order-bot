@@ -81,9 +81,27 @@ export function krakenPerp(client: Client<DerivativesClient>): Venue {
         r && /^PF_.*USD$/i.test(symbol) && r.type !== 'futures_inverse',
         'Expected Kraken USD linear perpetual',
       )
+      const bestBid = b.bids.reduce<string | number | undefined>(
+        (best, level) =>
+          level?.[0] === undefined
+            ? best
+            : best === undefined || dec(level[0]).gt(dec(best))
+              ? level[0]
+              : best,
+        undefined,
+      )
+      const bestAsk = b.asks.reduce<string | number | undefined>(
+        (best, level) =>
+          level?.[0] === undefined
+            ? best
+            : best === undefined || dec(level[0]).lt(dec(best))
+              ? level[0]
+              : best,
+        undefined,
+      )
       return book(
-        b.bids[0]?.[0],
-        b.asks[0]?.[0],
+        bestBid,
+        bestAsk,
         rules(r.tickSize, unit(r.contractValueTradePrecision ?? 0), r.contractSize, 0, 0, 'USD'),
       )
     },

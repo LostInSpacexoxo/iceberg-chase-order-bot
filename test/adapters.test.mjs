@@ -190,7 +190,12 @@ function responses(e, m, s) {
     case 'kraken':
       return perp
         ? {
-            getOrderbook: { orderBook: levels },
+            getOrderbook: {
+              orderBook: {
+                bids: [['1', '100'], ['99', '5'], ['100', '10']],
+                asks: [['101', '8'], ['102', '4']],
+              },
+            },
             getInstruments: {
               instruments: [
                 {
