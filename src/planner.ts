@@ -66,7 +66,7 @@ export function planIceberg(c: Config, b: Book) {
   const nominal = c.clipSize === undefined ? dec(c.clipNotional).div(unitValue) : dec(c.clipSize)
   const buy = c.side === 'buy'
   const chase = new D(anchor).mul(new D(1).plus(dec(c.maxChaseBps ?? 50).div(buy ? 10000 : -10000)))
-  const bound = (buy ? D.min : D.max)(chase,c.limitPrice ?? chase).toFixed()
+  const bound = (buy ? D.min(chase,c.limitPrice ?? chase) : D.max(chase,c.limitPrice ?? chase)).toFixed()
   check(!outside(c,anchor,bound), 'Initial peg outside price bound')
   check(target.gt(0), 'Target below one lot')
   const clips: string[] = []
