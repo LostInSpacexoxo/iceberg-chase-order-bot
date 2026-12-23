@@ -97,8 +97,10 @@ export function gateio(client: Client<RestClient>, perp: boolean): Venue {
       )
     },
     async cancel(o, order_id) {
-      if (perp) await client(true).cancelFuturesOrder({ settle, order_id })
-      else await client(true).cancelSpotOrder({ currency_pair: o.symbol, order_id })
+      const r = perp
+        ? await client(true).cancelFuturesOrder({ settle, order_id })
+        : await client(true).cancelSpotOrder({ currency_pair: o.symbol, order_id })
+      check(id(r.id) === order_id, 'Gate cancellation unconfirmed')
     },
   }
 }

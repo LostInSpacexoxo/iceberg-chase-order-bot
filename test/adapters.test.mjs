@@ -377,3 +377,9 @@ test('Kraken recovers a closed derivatives order outside the current-status wind
   })
   await assert.rejects(a.status({ ...o, clientId: 'unrelated' }, oid), /unresolved/)
 })
+test('a venue rejection cannot become a journaled cancel acknowledgement', async () => {
+  const i = market.find((x) => x.exchange === 'kraken' && x.market === 'perp')
+  const client = { cancelOrder: async () => ({ cancelStatus: { status: 'notFound' } }) }
+  const a = createAdapters({ env, clients: { kraken: { perp: client } } }).kraken
+  await assert.rejects(a.cancel({ ...i, clientId: cid }, oid), /cancellation unconfirmed/)
+})

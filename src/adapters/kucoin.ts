@@ -39,7 +39,8 @@ export function kucoinSpot(client: Client<SpotClient>): Venue {
       return receipt(o, r.id, r.clientOid, r.dealSize, average(r.dealFunds, r.dealSize), !r.active)
     },
     async cancel(o, orderId) {
-      await client(true).cancelHFOrder({ symbol: o.symbol, orderId })
+      const { data } = await client(true).cancelHFOrder({ symbol: o.symbol, orderId })
+      check(data.orderId === orderId, 'KuCoin spot cancellation unconfirmed')
     },
   }
 }
@@ -91,7 +92,8 @@ export function kucoinPerp(client: Client<FuturesClient>): Venue {
       )
     },
     async cancel(_o, orderId) {
-      await client(true).cancelOrderById({ orderId })
+      const { data } = await client(true).cancelOrderById({ orderId })
+      check(data.cancelledOrderIds.includes(orderId), 'KuCoin futures cancellation unconfirmed')
     },
   }
 }

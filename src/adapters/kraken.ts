@@ -64,7 +64,8 @@ export function krakenSpot(client: Client<SpotClient>): Venue {
       )
     },
     async cancel(_o, txid) {
-      await client(true).cancelOrder({ txid })
+      const { result } = await client(true).cancelOrder({ txid })
+      check(result.count === 1, 'Kraken spot cancellation unconfirmed')
     },
   }
 }
@@ -139,7 +140,11 @@ export function krakenPerp(client: Client<DerivativesClient>): Venue {
       return receipt(o, orderId, o.clientId, filled, fillAverage(fills, filled), done)
     },
     async cancel(_o, order_id) {
-      await client(true).cancelOrder({ order_id })
+      const { cancelStatus } = await client(true).cancelOrder({ order_id })
+      check(
+        cancelStatus.status === 'cancelled' || cancelStatus.status === 'filled',
+        'Kraken derivatives cancellation unconfirmed',
+      )
     },
   }
 }

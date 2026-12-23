@@ -132,7 +132,8 @@ export function coinbasePerp(client: Client<CBAdvancedTradeGlobalClient>): Venue
       )
     },
     async cancel(_o, order_id) {
-      await client(true).cancelOrder({ order_id })
+      const r = await client(true).cancelOrder({ order_id })
+      check(r.order_id === order_id, 'Global cancellation unconfirmed')
     },
   }
 }

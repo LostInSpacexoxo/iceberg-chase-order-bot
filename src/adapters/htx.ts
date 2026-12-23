@@ -52,7 +52,8 @@ export function htxSpot(client: Client<SpotClient>, env: NodeJS.ProcessEnv): Ven
       )
     },
     async cancel(o, orderId) {
-      await client(true).cancelOrderById({ orderId, symbol: o.symbol })
+      const { data } = await client(true).cancelOrderById({ orderId, symbol: o.symbol })
+      check(data === orderId, 'HTX spot cancellation unconfirmed')
     },
   }
 }
@@ -100,7 +101,8 @@ export function htxPerp(client: Client<FuturesClient>): Venue {
       )
     },
     async cancel(o, order_id) {
-      await client(true).cancelMultiAssetOrder({ contract_code: o.symbol, order_id })
+      const { data } = await client(true).cancelMultiAssetOrder({ contract_code: o.symbol, order_id })
+      check(data.order_id === order_id, 'HTX futures cancellation unconfirmed')
     },
   }
 }
