@@ -16,7 +16,13 @@ export function krakenSpot(client: Client<SpotClient>): Venue {
         cl_ord_id:o.clientId,...(o.postOnly && {oflags:'post'})})).result.txid?.[0])
     },
     async status(o,oid) {
-      const {result} = await client(true).getOrders(oid ? {txid:oid} : {txid:'',cl_ord_id:o.clientId})
+      let result
+      if (oid) result = (await client(true).getOrders({txid:oid})).result
+      else {
+        const query = {cl_ord_id:o.clientId}
+        const open = (await client(true).getOpenOrders(query)).result.open
+        result = Object.keys(open).length ? open : (await client(true).getClosedOrders(query)).result.closed
+      }
       const found = Object.entries(result).find(([k,r]) => (!oid || oid === k) && r.cl_ord_id === o.clientId)
       check(found,'Kraken order unresolved')
       const [key,r] = found

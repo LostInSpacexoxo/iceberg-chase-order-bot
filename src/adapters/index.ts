@@ -47,7 +47,7 @@ export function createAdapters({clients = {},env = process.env}: AdapterOptions 
     }
   }
   const venues:Record<Exchange,Record<Market,Venue>> = {
-    gateio:{spot:gateio(lazy('gateio','spot',o=>new Gate(o,net)),false),perp:gateio(lazy('gateio','perp',o=>new Gate(o,{...net,headers:{'X-Gate-Size-Decimal':'1'}})),true)},
+    gateio:{spot:gateio(lazy('gateio','spot',o=>new Gate(o,net)),false),perp:gateio(lazy('gateio','perp',o=>new Gate({...o,customFetchFn:(url,init)=>fetch(url,{...init,headers:{...init.headers,'X-Gate-Size-Decimal':'1'}})},net)),true)},
     kucoin:{spot:kucoinSpot(lazy('kucoin','spot',o=>new KuSpot(o,net))),perp:kucoinPerp(lazy('kucoin','perp',o=>new KuPerp(o,net)))},
     coinbase:{spot:coinbaseSpot(lazy('coinbase','spot',o=>new CbSpot(o,net))),perp:coinbasePerp(lazy('coinbase','perp',o=>new CbPerp(o,net)))},
     kraken:{spot:krakenSpot(lazy('kraken','spot',o=>new KrSpot(o,net))),perp:krakenPerp(lazy('kraken','perp',o=>new KrPerp(o,net)))},

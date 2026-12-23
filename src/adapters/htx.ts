@@ -1,7 +1,8 @@
-import type { SpotClient,FuturesClient } from '@siebly/htx-api'
+import { getOrderIdPrefix, type SpotClient,type FuturesClient } from '@siebly/htx-api'
 import { book, check, rules, unit } from '../model.js'
 import { id, receipt, terminal, average, type Client, type Venue } from './shared.js'
 
+const nativeId = (id:string) => getOrderIdPrefix() + id
 export function htxSpot(client: Client<SpotClient>, env: NodeJS.ProcessEnv): Venue {
   return {
     async snapshot({symbol}) {
@@ -12,13 +13,13 @@ export function htxSpot(client: Client<SpotClient>, env: NodeJS.ProcessEnv): Ven
     },
     async place(o) {
       return id((await client(true).submitOrder({'account-id':env.HTX_ACCOUNT_ID!,symbol:o.symbol,amount:o.size,price:o.price,
-        type:o.postOnly ? `${o.side}-limit-maker` : `${o.side}-limit`,'client-order-id':o.clientId})).data)
+        type:o.postOnly ? `${o.side}-limit-maker` : `${o.side}-limit`,'client-order-id':nativeId(o.clientId)})).data)
     },
     async status(o,orderId) {
-      const {data:r} = orderId ? await client(true).getOrder({orderId}) : await client(true).getOrderByClientId({clientOrderId:o.clientId})
+      const {data:r} = orderId ? await client(true).getOrder({orderId}) : await client(true).getOrderByClientId({clientOrderId:nativeId(o.clientId)})
       check(r.symbol === o.symbol,'HTX symbol mismatch')
       return receipt(o,r.id,r['client-order-id'],r['field-amount'],average(r['field-cash-amount'],r['field-amount']),
-        terminal(r.state,['submitted','partial-filled','created','canceling'],['filled','partial-canceled','canceled']))
+        terminal(r.state,['submitted','partial-filled','created','canceling'],['filled','partial-canceled','canceled']),nativeId(o.clientId))
     },
     async cancel(o,orderId) { await client(true).cancelOrderById({orderId,symbol:o.symbol}) }
   }

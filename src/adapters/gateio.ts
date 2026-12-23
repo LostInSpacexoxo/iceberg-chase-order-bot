@@ -1,5 +1,5 @@
 import type { RestClient } from 'gateio-api'
-import { book, check, dec, rules, safeNumber, unit } from '../model.js'
+import { book, check, dec, rules, unit } from '../model.js'
 import { average, id, receipt, terminal, type Client, type Venue } from './shared.js'
 
 export function gateio(client: Client<RestClient>, perp: boolean): Venue {
@@ -19,7 +19,9 @@ export function gateio(client: Client<RestClient>, perp: boolean): Venue {
     async place(o) {
       const text = 't-' + o.clientId, tif = o.postOnly ? 'poc' : 'gtc'
       const result = perp ? await client(true).submitFuturesOrder({settle,contract:o.symbol,text,price:o.price,
-        size:safeNumber(dec(o.size).mul(o.side === 'buy' ? 1 : -1).toFixed()),tif})
+        // Gate decimal mode accepts a string here; 1.8.0 declares only the legacy numeric form.
+        // @ts-expect-error Pin this compatibility shim to the SDK declaration.
+        size:dec(o.size).mul(o.side === 'buy' ? 1 : -1).toFixed(),tif})
         : await client(true).submitSpotOrder({currency_pair:o.symbol,account:'spot',side:o.side,type:'limit',amount:o.size,price:o.price,text,time_in_force:tif})
       return id(result.id)
     },
