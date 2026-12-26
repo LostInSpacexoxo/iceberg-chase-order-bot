@@ -1,21 +1,28 @@
 # iceberg-chase-order-bot
 
-## Install from GitHub
+## Install
 
-Use Node.js 20 or later. GitHub installation is available while npm publishing is rate-limited.
+Use Node.js 20 or later.
+
+```sh
+npm install iceberg-chase-order-bot
+npx iceberg-chase-order-bot --help
+```
+
+Or install directly from GitHub:
+
+```sh
+npm install git+https://github.com/LostInSpacexoxo/iceberg-chase-order-bot.git
+npx iceberg-chase-order-bot --help
+```
+
+Or clone and build locally:
 
 ```sh
 git clone https://github.com/LostInSpacexoxo/iceberg-chase-order-bot.git
 cd iceberg-chase-order-bot
 npm install
 node dist/cli.js --help
-```
-
-To install the CLI and typed ESM library in another project, run
-
-```sh
-npm install git+https://github.com/LostInSpacexoxo/iceberg-chase-order-bot.git
-npx iceberg-chase-order-bot --help
 ```
 
 Version 0.1.0 executes an iceberg as a sequence of visible limit orders. Each clip follows the book within a price bound set at the start of the run. The default mode uses public data, simulates fills and journals each decision. The library uses the Siebly SDKs because their request signing, typed models and consistent exchange wrappers make the exchange APIs easy to use.
